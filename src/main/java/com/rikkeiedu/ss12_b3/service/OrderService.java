@@ -1,0 +1,82 @@
+package com.rikkeiedu.ss12_b3.service;
+
+import com.rikkeiedu.ss12_b3.model.Order;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class OrderService {
+
+    private final List<Order> orders = new ArrayList<>();
+
+    private Long currentId = 1L;
+
+    public OrderService() {
+        orders.add(
+                new Order(
+                        1L,
+                        "Nguyen Van A",
+                        "Laptop",
+                        1,
+                        20000000.0
+                )
+        );
+
+        currentId = 2L;
+    }
+
+    public List<Order> getAllOrders() {
+        return orders;
+    }
+
+    public Order getOrderById(Long id) {
+
+        return orders.stream()
+                .filter(order -> order.getId().equals(id))
+                .findFirst()
+                .orElseThrow(
+                        () -> new RuntimeException("Order not found")
+                );
+    }
+
+    public Order addOrder(Order order) {
+
+        order.setId(currentId++);
+
+        orders.add(order);
+
+        return order;
+    }
+
+    public Order updateOrder(Long id,
+                             Order newOrder) {
+
+        Order oldOrder =
+                getOrderById(id);
+
+        oldOrder.setCustomerName(
+                newOrder.getCustomerName()
+        );
+        oldOrder.setProduct(
+                newOrder.getProduct()
+        );
+        oldOrder.setQuantity(
+                newOrder.getQuantity()
+        );
+        oldOrder.setTotalAmount(
+                newOrder.getTotalAmount()
+        );
+
+        return oldOrder;
+    }
+
+    public void deleteOrder(Long id) {
+
+        Order order =
+                getOrderById(id);
+
+        orders.remove(order);
+    }
+}
